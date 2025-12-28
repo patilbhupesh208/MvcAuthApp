@@ -1,0 +1,88 @@
+﻿@model List<MvcAuthApp.Models.User>
+
+@{
+    ViewBag.Title = "Deleted Users";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-arrow-counterclockwise me-2"></i>
+            Deleted Users
+        </h5>
+    </div>
+
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th class="text-center" style="width:200px">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>@u.Email</td>
+                        <td>
+                            <span class="badge bg-info text-dark">@u.Role</span>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-success"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#restoreModal-@u.UserId">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                                Restore
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- RESTORE CONFIRMATION MODAL -->
+                    <div class="modal fade"
+                         id="restoreModal-@u.UserId"
+                         tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">
+                                        Restore User
+                                    </h5>
+                                    <button class="btn-close"
+                                            data-bs-dismiss="modal"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                    Restore user:
+                                    <br />
+                                    <strong>@u.Email</strong>?
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button class="btn btn-secondary"
+                                            data-bs-dismiss="modal">
+                                        Cancel
+                                    </button>
+                                    <a class="btn btn-success"
+                                       href="/Admin/Restore/@u.UserId">
+                                        Yes, Restore
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

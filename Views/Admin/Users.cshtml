@@ -1,0 +1,223 @@
+﻿@model List<MvcAuthApp.Models.User>
+
+@{
+    ViewBag.Title = "User Management";
+}
+
+<!-- SUCCESS MESSAGE -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-people me-2"></i>
+            User Management
+        </h5>
+        <span class="badge bg-secondary">
+            Total: @Model.Count
+        </span>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th class="text-center" style="width:280px">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr>
+                            <td>@u.Email</td>
+
+                            <td>
+                                <span class="badge bg-info text-dark">
+                                    @u.Role
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="badge @(u.IsActive == true ? "bg-success" : "bg-danger")">
+                                    @(u.IsActive == true ? "Active" : "Blocked")
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="d-flex flex-wrap justify-content-center gap-2">
+
+                                    @if (u.IsDeleted == true)
+                                    {
+                                        <span class="text-muted small fst-italic">
+                                            No actions available
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <!-- TOGGLE -->
+                                        <button class="btn btn-sm btn-warning d-flex align-items-center gap-1"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#toggleModal-@u.UserId">
+                                            <i class="bi bi-toggle-on"></i>
+                                            <span class="d-none d-md-inline">Toggle</span>
+                                        </button>
+
+                                        <!-- DELETE -->
+                                        <button class="btn btn-sm btn-danger d-flex align-items-center gap-1"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal-@u.UserId">
+                                            <i class="bi bi-trash"></i>
+                                            <span class="d-none d-md-inline">Delete</span>
+                                        </button>
+
+                                        <!-- RESET PASSWORD -->
+                                        <button class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#resetModal-@u.UserId">
+                                            <i class="bi bi-key"></i>
+                                            <span class="d-none d-md-inline">Reset</span>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        <!-- ================= TOGGLE CONFIRMATION MODAL ================= -->
+                        <div class="modal fade"
+                             id="toggleModal-@u.UserId"
+                             tabindex="-1"
+                             aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">
+                                            <i class="bi bi-toggle2-on me-2"></i>
+                                            Confirm Status Change
+                                        </h5>
+                                        <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        Are you sure you want to
+                                        <strong>
+                                            @(u.IsActive == true ? "BLOCK" : "ACTIVATE")
+                                        </strong>
+                                        this user?
+                                        <br />
+                                        <strong>@u.Email</strong>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button class="btn btn-secondary"
+                                                data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
+                                        <a class="btn btn-warning"
+                                           href="/Admin/Toggle/@u.UserId">
+                                            Yes, Proceed
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- ============================================================ -->
+
+                        <!-- ================= DELETE CONFIRMATION MODAL ================= -->
+                        <div class="modal fade"
+                             id="deleteModal-@u.UserId"
+                             tabindex="-1"
+                             aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-danger">
+                                    <div class="modal-header bg-danger text-white">
+                                        <h5 class="modal-title">
+                                            <i class="bi bi-exclamation-triangle me-2"></i>
+                                            Confirm Delete
+                                        </h5>
+                                        <button type="button"
+                                                class="btn-close btn-close-white"
+                                                data-bs-dismiss="modal"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <p class="mb-1">
+                                            This action <strong>cannot be undone</strong>.
+                                        </p>
+                                        Are you sure you want to delete:
+                                        <br />
+                                        <strong>@u.Email</strong>?
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button class="btn btn-secondary"
+                                                data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
+                                        <a class="btn btn-danger"
+                                           href="/Admin/Delete/@u.UserId">
+                                            Yes, Delete
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- ============================================================ -->
+
+                        <!-- ================= RESET PASSWORD CONFIRMATION MODAL ================= -->
+                        <div class="modal fade"
+                             id="resetModal-@u.UserId"
+                             tabindex="-1"
+                             aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">
+                                            <i class="bi bi-shield-lock me-2"></i>
+                                            Confirm Password Reset
+                                        </h5>
+                                        <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        Are you sure you want to reset the password for:
+                                        <br />
+                                        <strong>@u.Email</strong>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button class="btn btn-secondary"
+                                                data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
+                                        <a class="btn btn-danger"
+                                           href="/Admin/ResetPassword/@u.UserId">
+                                            Yes, Reset
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- ===================================================================== -->
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

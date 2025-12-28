@@ -1,0 +1,12 @@
+﻿<h2>Verify OTP</h2>
+
+<form method="post">
+    <input type="hidden" name="email" value="@ViewBag.Email" />
+    <input name="otp" placeholder="Enter OTP" required />
+    <button type="submit">Verify</button>
+</form>
+
+@if (ViewBag.Error != null)
+{
+    <p style="color:red">@ViewBag.Error</p>
+}
